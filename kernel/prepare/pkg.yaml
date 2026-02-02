@@ -5,7 +5,8 @@ dependencies:
   - stage: base
 steps:
   - sources:
-      - url: "https://github.com/raspberrypi/linux/archive/refs/tags/{{ .linux_version }}.tar.gz"
+      # RPi downstream kernel with RP1/STMMAC support for Raspberry Pi 5
+      - url: https://github.com/raspberrypi/linux/archive/{{ .linux_version }}.tar.gz
         destination: linux.tar.gz
         sha256: "{{ .linux_sha256 }}"
         sha512: "{{ .linux_sha512 }}"

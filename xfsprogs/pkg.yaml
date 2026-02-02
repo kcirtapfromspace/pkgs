@@ -19,7 +19,7 @@ steps:
     prepare:
       - |
         tar -xJf xfsprogs.tar.xz --strip-components=1
-
+      - |
         ./configure \
         --prefix=/usr \
         --sbindir=/usr/bin \

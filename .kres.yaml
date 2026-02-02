@@ -15,17 +15,20 @@ spec:
     - flannel-cni
     - glib
     - grub
+    - igzip
     - ipmitool
     - iptables
     - ipxe
     - kmod
     - libaio
+    - libarchive
     - libattr
     - libburn
     - libcap
     - libinih
     - libisoburn
     - libisofs
+    - libjansson
     - libjson-c
     - liblzma
     - libmnl
@@ -43,6 +46,7 @@ spec:
     - openssl
     - open-vmdk
     - pcre2
+    - perf-pkg
     - pigz
     - qemu-tools
     - runc
@@ -64,8 +68,10 @@ spec:
     - ena-pkg
     - gasket-driver-pkg
     - hailort-pkg
+    - mellanox-mstflint-pkg
     - nvidia-open-gpu-kernel-modules-lts-pkg
     - nvidia-open-gpu-kernel-modules-production-pkg
+    - px-fuse-pkg
     - tenstorrent-pkg
     - xdma-driver-pkg
     - zfs-pkg
@@ -82,6 +88,8 @@ spec:
       toplevel: true
     - name: kernel-%
       toplevel: true
+    - name: check-dirty
+      toplevel: true
 ---
 kind: custom.Step
 name: kernel-olddefconfig
@@ -92,6 +100,9 @@ spec:
       - |
         @$(MAKE) local-kernel-build TARGET_ARGS="--build-arg=KERNEL_TARGET=olddefconfig" PLATFORM=linux/amd64 DEST="kernel/build"
         @$(MAKE) local-kernel-build TARGET_ARGS="--build-arg=KERNEL_TARGET=olddefconfig" PLATFORM=linux/arm64 DEST="kernel/build"
+  ghaction:
+    enabled: true
+    condition: on-pull-request
 ---
 kind: custom.Step
 name: kernel-%
@@ -106,12 +117,25 @@ spec:
           docker run --rm -it --entrypoint=/bin/bash -w /src -v $$PWD/kernel/build/config-$$arch:/host/.hostconfig $(REGISTRY)/$(USERNAME)/kernel:$(TAG)-$$arch -c 'cp /host/.hostconfig .config && make $* && cp .config /host/.hostconfig'; \
         done
 ---
+kind: custom.Step
+name: check-dirty
+spec:
+  makefile:
+    enabled: true
+    phony: true
+    script:
+      - |
+        @if test -n "`git status --porcelain`"; then echo "Source tree is dirty"; git status; git diff; exit 1 ; fi
+  ghaction:
+    enabled: true
+    condition: on-pull-request
+---
 kind: common.Renovate
 spec:
   packageRules:
     - matchPackageNames:
         - git://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git
-      allowedVersions: "<= 6.17"
+      allowedVersions: "< 6.19"
     - matchPackageNames:
         - ipmitool/ipmitool
         - git://sourceware.org/git/lvm2.git

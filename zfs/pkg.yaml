@@ -15,6 +15,7 @@ steps:
     prepare:
       - |
         tar -xzf zfs.tar.gz --strip-components=1
+
         ./autogen.sh
         ./configure --with-config=kernel --with-linux=/src
     build:
